@@ -724,9 +724,18 @@ dialog::backdrop {
     min-width: 0;
   }
 
-  .brand-meta {
-    font-size: 0.65rem;
+  .brand-title {
+    font-size: 0.96rem;
     white-space: nowrap;
+  }
+
+  .brand-meta {
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  .meta-size {
+    display: none;
   }
 
   .icon-pill {
