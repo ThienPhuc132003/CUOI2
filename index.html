@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#efe9de">
+  <title>Thẻ Bánh Đính Hôn 3D — Thiên Phúc &amp; Đông Nhi • 02/01/2027</title>
+  <meta name="description" content="Trình diễn 3D tương tác 3 phương án thẻ bánh đính hôn 70×60 mm cho Trịnh Văn Thiên Phúc &amp; Nguyễn Trần Đông Nhi (02/01/2027).">
+  <link rel="stylesheet" href="./fonts/fonts.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Full-bleed 3D WebGL Stage -->
+    <main class="stage-wrap" aria-label="Không gian xem thẻ bánh đính hôn 3D">
+      <canvas id="scene-canvas" aria-label="Mô hình 3D thẻ bánh đính hôn Thiên Phúc và Đông Nhi"></canvas>
+
+      <!-- Subtle live status pill (top-center on desktop, compact below header on mobile) -->
+      <div class="stage-readout" id="stage-readout" aria-live="polite">
+        <span id="readout-variant">Phương án A · Long Phụng Sum Vầy</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span id="readout-state">Trên túi · Gập đôi 70×30 mm</span>
+      </div>
+
+      <!-- Subtle gesture hint that fades after first interaction -->
+      <div class="gesture-hint" id="gesture-hint">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-9-9"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+        <span>Kéo để xoay 360° · Chụm hoặc cuộn để phóng to</span>
+      </div>
+
+      <!-- Loading state -->
+      <div class="loading-overlay" id="loading-overlay" role="status">
+        <div class="loading-card">
+          <div class="loading-spinner" aria-hidden="true"></div>
+          <p>Đang tải bề mặt thẻ 3D…</p>
+        </div>
+      </div>
+
+      <!-- WebGL fallback notice (hidden when WebGL succeeds) -->
+      <div class="webgl-fallback" id="webgl-fallback" hidden>
+        <div class="fallback-inner">
+          <h2>Trình duyệt chưa bật WebGL 3D</h2>
+          <p>Bạn vẫn có thể xem đầy đủ 3 phương án và tải bản in thử A4 100% trong mục Thông tin chi tiết.</p>
+          <button type="button" class="btn-primary" id="fallback-open-info">Mở bảng xem 2D &amp; Mockup</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Minimal Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <h1 class="brand-title">Thiên Phúc <span class="amp">&amp;</span> Đông Nhi</h1>
+        <p class="brand-meta">Lễ Đính Hôn · <span class="tabular">02/01/2027</span> · Khổ <span class="tabular">70×60 mm</span></p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-pill" id="btn-reset-view" title="Về góc nhìn chuẩn" aria-label="Về góc nhìn chuẩn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span class="pill-label">Góc chuẩn</span>
+        </button>
+        <button type="button" class="icon-pill accent" id="btn-open-info" aria-haspopup="dialog" aria-controls="info-dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <line x1="9" y1="10" x2="9" y2="20"/>
+          </svg>
+          <span class="pill-label">Chi tiết &amp; A4</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Bottom Control Dock -->
+    <section class="control-dock" aria-label="Điều khiển xem mô hình 3D">
+      <!-- Row 1: Instant Variant Switcher (Strictly preserves camera angle & zoom!) -->
+      <div class="dock-row variant-row" role="tablist" aria-label="Chọn phương án thiết kế (giữ nguyên góc nhìn)">
+        <button type="button" class="variant-btn is-active" role="tab" aria-selected="true" data-variant="A">
+          <span class="swatch" style="background:#7F141A"></span>
+          <span class="v-code">A</span>
+          <span class="v-name">Long Phụng</span>
+        </button>
+        <button type="button" class="variant-btn" role="tab" aria-selected="false" data-variant="B">
+          <span class="swatch" style="background:#8C1E1B; box-shadow: inset -6px 0 0 #F7EFE0;"></span>
+          <span class="v-code">B</span>
+          <span class="v-name">Trầu Cau</span>
+        </button>
+        <button type="button" class="variant-btn" role="tab" aria-selected="false" data-variant="C">
+          <span class="swatch" style="background:#6F1919; box-shadow: inset 0 5px 0 #D88359;"></span>
+          <span class="v-code">C</span>
+          <span class="v-name">Mái Nhà</span>
+        </button>
+      </div>
+
+      <!-- Row 2: View Modes & Camera Presets -->
+      <div class="dock-row action-row">
+        <button type="button" class="mode-btn is-active" data-action="pouch" aria-pressed="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="3" width="14" height="5" rx="1"/>
+            <path d="M5 8v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/>
+            <rect x="9" y="12" width="6" height="5" rx="1"/>
+          </svg>
+          <span>Trên túi</span>
+        </button>
+        <button type="button" class="mode-btn" data-action="card" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="7" width="18" height="10" rx="1.5"/>
+          </svg>
+          <span>Chỉ thẻ</span>
+        </button>
+        <button type="button" class="mode-btn" data-action="flip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 2l4 4-4 4"/>
+            <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+            <path d="M7 22l-4-4 4-4"/>
+            <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+          </svg>
+          <span id="flip-label">Lật mặt</span>
+        </button>
+        <button type="button" class="mode-btn" data-action="zoom">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="11" y1="8" x2="11" y2="14"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+          <span>Phóng to</span>
+        </button>
+        <button type="button" class="mode-btn" data-action="crease" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 18L12 6l8 12"/>
+            <path d="M12 6v12" stroke-dasharray="2 2"/>
+          </svg>
+          <span>Nếp gập</span>
+        </button>
+        <button type="button" class="mode-btn" data-action="flat" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="1.5"/>
+            <line x1="4" y1="12" x2="20" y2="12" stroke-dasharray="2.5 2"/>
+          </svg>
+          <span>Trải phẳng</span>
+        </button>
+      </div>
+
+      <!-- Row 3: Live Fold Slider & Technical Toggles -->
+      <div class="dock-row slider-row">
+        <label class="fold-control" for="fold-slider">
+          <span class="fold-caption">Độ gập</span>
+          <input id="fold-slider" type="range" min="0" max="180" step="1" value="176" aria-label="Điều chỉnh góc gập từ trải phẳng 0 độ đến gập đôi 180 độ">
+          <span class="fold-value tabular" id="fold-value">180°</span>
+        </label>
+        <div class="mini-toggles">
+          <button type="button" class="chip-toggle is-active" id="toggle-staples" aria-pressed="true" title="Bật/tắt 2 kim bấm trên miệng túi">
+            <span>Ghim</span>
+          </button>
+          <button type="button" class="chip-toggle" id="toggle-safezone" aria-pressed="false" title="Hiển thị khung vùng an toàn 3 mm và đường gập 30 mm">
+            <span>Lề 3 mm</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Native Accessible Modal Dialog for Heritage Details, 2D Gallery & 100% A4 Print Test -->
+    <dialog id="info-dialog" closedby="any" aria-labelledby="dialog-title">
+      <div class="dialog-head">
+        <div>
+          <h1 id="dialog-title">Chi tiết phương án &amp; Bản in thử 100%</h1>
+          <p class="dialog-sub">Thẻ gập miệng túi bánh 70 × 60 mm (sau gập 70 × 30 mm) · Mặt sau thuần hình minh họa</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="dialog-close" autofocus aria-label="Đóng bảng thông tin">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="dialog-body">
+        <!-- Active Variant Switcher inside dialog too -->
+        <div class="dialog-tabs" id="dialog-tabs" role="tablist" aria-label="Xem thông tin từng phương án">
+          <button type="button" class="d-tab is-active" data-dvariant="A">A · Long Phụng Sum Vầy</button>
+          <button type="button" class="d-tab" data-dvariant="B">B · Trầu Cau Kết Duyên</button>
+          <button type="button" class="d-tab" data-dvariant="C">C · Dưới Một Mái Nhà</button>
+        </div>
+
+        <div class="dialog-grid">
+          <div class="dialog-media">
+            <figure class="media-block">
+              <figcaption>Mặt trước đọc xuôi (70 × 30 mm)</figcaption>
+              <img id="dlg-img-front" src="./textures/A_front.webp" alt="Mặt trước thẻ bánh đính hôn" width="1400" height="600">
+            </figure>
+            <figure class="media-block">
+              <figcaption>Mặt sau đọc xuôi · Thuần hình minh họa (70 × 30 mm)</figcaption>
+              <img id="dlg-img-back" src="./textures/A_back.webp" alt="Mặt sau thẻ bánh đính hôn" width="1400" height="600">
+            </figure>
+          </div>
+          <div class="dialog-side">
+            <figure class="media-block mockup-block">
+              <figcaption>Mockup túi bánh thực tế</figcaption>
+              <img id="dlg-img-mockup" src="./textures/A_mockup.webp" alt="Mockup gắn túi bánh" width="1000" height="1333">
+            </figure>
+          </div>
+        </div>
+
+        <dl class="spec-list" id="dlg-specs"></dl>
+
+        <div class="dialog-footer">
+          <div class="print-note">
+            <strong>In thử kích thước thật 100%:</strong> In PDF ở chế độ <em>Actual Size / Scale 100%</em>, kiểm tra thanh thước 100 mm rồi cắt gập trực tiếp lên túi bánh.
+          </div>
+          <a class="btn-primary" href="./downloads/Ban_In_Thu_A4_100pct_Phuc_Nhi.pdf" download="Ban_In_Thu_A4_100pct_Phuc_Nhi.pdf">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Tải bản A4 in thử 100% (PDF)</span>
+          </a>
+        </div>
+      </div>
+    </dialog>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
