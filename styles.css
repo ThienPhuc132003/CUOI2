@@ -304,6 +304,14 @@ html, body {
   min-width: 0;
 }
 
+.variant-row.is-4col {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.dialog-tabs.is-4tab {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .variant-btn {
   appearance: none;
   border: 1px solid transparent;
@@ -932,9 +940,28 @@ dialog::backdrop {
     padding: 6px;
   }
 
+  .variant-row.is-4col {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .variant-row.is-4col .variant-btn {
+    font-size: 0.65rem;
+    gap: 3px;
+    padding: 3px 2px;
+  }
+
+  .variant-row.is-4col .swatch {
+    width: 8px;
+    height: 8px;
+  }
+
   .dialog-tabs {
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
+  }
+
+  .dialog-tabs.is-4tab {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .d-tab {
