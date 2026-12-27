@@ -16,7 +16,7 @@ const VARIANTS = {
     source: 'Triện Song Hỷ tròn viền sò cổ điển (đồng điệu trực tiếp với chiếc bánh Song Hỷ trong túi) kết hợp khung góc khuyết gương sơn mài & vân gấm chìm Việt Nam.',
     layout: 'Tâm ấn Song Hỷ (囍) viền sò đặt chính giữa, hai cánh trái–phải thả mềm hai nhịp tên Thiên Phúc và Đông Nhi bằng chữ viết tay uốn lượn cân xứng dưới Lễ Đính Hôn và trên 02/01/2027.',
     backStory: 'Thuần hình minh họa (không chữ): Triện Song Hỷ đặt trong đài gương sen 16 cánh tròn mềm, hai bên tỏa đôi Nút Đồng Tâm và đường mây cuốn chạm khắc đồng điệu mặt trước.',
-    typography: 'Carattere (chữ viết tay uốn lượn 15 pt phóng thoáng trên hai dòng nghiêng) kết hợp Alegreya SC cho Lễ Đính Hôn & 02/01/2027 · Rõ nét dấu tiếng Việt ở khổ thật 70 × 30 mm.'
+    typography: 'Whisper (Google Fonts — chữ viết tay uốn lượn mềm mại 17.8 pt tăng nét chuẩn in khổ nhỏ) kết hợp Alegreya SC cho Lễ Đính Hôn & 02/01/2027 · Rõ nét dấu tiếng Việt ở khổ thật 70 × 30 mm.'
   },
   D: {
     code: 'D',
