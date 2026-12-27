@@ -12,7 +12,7 @@ const VARIANTS = {
     group: 'Bản mới · Thiết kế Figma',
     name: 'Song Hỷ Viên Mãn',
     shortLabel: 'Phương án G · Song Hỷ Viên Mãn',
-    edgeTint: 0x7f2726,
+    edgeTint: 0x661f1e,
     source: 'Triện Song Hỷ tròn viền sò cổ điển (đồng điệu trực tiếp với chiếc bánh Song Hỷ trong túi) kết hợp hoa văn mây cuốn – nụ sen chạm khắc mỹ thuật Việt Nam và nhành Dương Liễu (thiết kế & dàn trang chuẩn lớp trên Figma).',
     layout: 'Tâm ấn Song Hỷ (囍) viền sò đặt chính giữa vòng chỉ vàng tinh mảnh, hai cánh trái–phải thả mềm hai nhịp tên Thiên Phúc và Đông Nhi bằng phông viết tay Pinyon Script cân xứng giữa Lễ Đính Hôn và 02/01/2027 trong khung chạm khắc mây – sen bốn góc.',
     backStory: 'Triện Song Hỷ tròn đặt trang trọng giữa vòng đài sen 24 cánh chạm khắc cổ điển cùng đầm sen dây, mây cuốn và đôi cành Dương Liễu rủ mềm; phía dưới ngăn chỉ vàng đặt lời tri ân hai bên gia đình bằng chữ nghiêng Alegreya.',
